@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>বুলিয়ান ফাংশন সরলীকরণ — ১০ নম্বরের MCQ পরীক্ষা ও পোস্ট স্টুডিও</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS (LIGHT MODE DEFAULT + DARK MODE)
+       ========================================================================= */
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-option: #f8fafc;
+      --bg-option-hover: #eef2ff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border-subtle: #e2e8f0;
+      --accent-primary: #4f46e5;
+      --accent-secondary: #0284c7;
+      --accent-success: #059669;
+      --accent-danger: #e11d48;
+      --selected-bg: #eef2ff;
+      --selected-border: #4f46e5;
+      --selected-text: #312e81;
+      --shadow-soft: 0 12px 30px -14px rgba(15, 23, 42, 0.12);
+      --dot-color: rgba(79, 70, 229, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #050811;
+      --bg-surface: #0b1120;
+      --bg-subtle: #111b31;
+      --bg-option: #121d34;
+      --bg-option-hover: #192847;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-subtle: #1e293b;
+      --accent-primary: #818cf8;
+      --accent-secondary: #38bdf8;
+      --accent-success: #34d399;
+      --accent-danger: #fb7185;
+      --selected-bg: rgba(99, 102, 241, 0.22);
+      --selected-border: #818cf8;
+      --selected-text: #e0e7ff;
+      --shadow-soft: 0 14px 34px -14px rgba(0, 0, 0, 0.72);
+      --dot-color: rgba(129, 140, 248, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Hind Siliguri', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .math-expr {
+      font-family: 'JetBrains Mono', 'Hind Siliguri', monospace;
+    }
+
+    /* Non-breaking Boolean overline notation */
+    .ov {
+      display: inline-block;
+      border-top: 2px solid currentColor;
+      line-height: 1.05;
+      padding-top: 1px;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .ov-double {
+      display: inline-block;
+      border-top: 2px solid currentColor;
+      box-shadow: 0 -4px 0 -1px currentColor;
+      line-height: 1.05;
+      padding-top: 1px;
+      margin-top: 6px;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       2. ANIMATIONS: BORDER FLOW, DUOLINGO SHAKE & ELECTRIC LIGHTNING BOLTS
+       ========================================================================= */
+    @keyframes borderGradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes urgentGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); }
+      50% { box-shadow: 0 0 16px 3px rgba(244, 63, 94, 0.45); }
+    }
+
+    @keyframes duoHapticShake {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      15% { transform: translate3d(-7px, 1px, 0) rotate(-1deg); }
+      30% { transform: translate3d(7px, -1px, 0) rotate(1deg); }
+      45% { transform: translate3d(-5px, 0, 0) rotate(-0.6deg); }
+      60% { transform: translate3d(5px, 0, 0) rotate(0.6deg); }
+      75% { transform: translate3d(-2px, 0, 0) rotate(-0.25deg); }
+    }
+
+    @keyframes lightningBoltSweep {
+      0% {
+        opacity: 0;
+        transform: translateX(-125%) skewX(-24deg);
+      }
+      24% {
+        opacity: 0.95;
+      }
+      65% {
+        opacity: 0.65;
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(145%) skewX(-24deg);
+      }
+    }
+
+    @keyframes topDownBoltStrike {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -110%, 0) scaleY(0.75);
+      }
+      18% {
+        opacity: 1;
+        transform: translate3d(0, -10%, 0) scaleY(1.06);
+      }
+      55% {
+        opacity: 0.95;
+        transform: translate3d(0, 48%, 0) scaleY(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(0, 125%, 0) scaleY(0.9);
+      }
+    }
+
+    @keyframes bodyLightningStorm {
+      0% {
+        opacity: 0;
+        transform: translateY(-28%);
+      }
+      15% {
+        opacity: 0.95;
+        transform: translateY(0%);
+      }
+      38% {
+        opacity: 0.55;
+        transform: translateY(8%);
+      }
+      62% {
+        opacity: 0.9;
+        transform: translateY(16%);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(35%);
+      }
+    }
+
+    @keyframes bodyElectricFlash {
+      0%, 100% { opacity: 0; }
+      14% { opacity: 0.42; }
+      28% { opacity: 0.08; }
+      46% { opacity: 0.34; }
+      70% { opacity: 0.1; }
+    }
+
+    @keyframes sparkPop {
+      0% { opacity: 0; transform: scale(0.35) rotate(-18deg); }
+      45% { opacity: 1; transform: scale(1.28) rotate(8deg); }
+      100% { opacity: 0; transform: scale(1.55) translateY(-16px) rotate(18deg); }
+    }
+
+    @keyframes holoBorderSpin {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes profileBeaconPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.45);
+      }
+      50% {
+        transform: scale(1.03);
+        box-shadow: 0 0 0 10px rgba(168, 85, 247, 0);
+      }
+    }
+
+    .duo-shake {
+      animation: duoHapticShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .lightning-overlay-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    .lightning-overlay-flash::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 25% 18%, rgba(250, 204, 21, 0.28), transparent 42%),
+        radial-gradient(circle at 75% 24%, rgba(56, 189, 248, 0.28), transparent 45%),
+        linear-gradient(180deg, rgba(168, 85, 247, 0.22), rgba(250, 204, 21, 0.14) 55%, transparent);
+    }
+
+    .body-storm-bolts {
+      position: absolute;
+      inset: -15% 0;
+      display: flex;
+      justify-content: space-around;
+      padding: 0 6%;
+      pointer-events: none;
+    }
+
+    .body-storm-bolt {
+      width: 44px;
+      height: 115%;
+      opacity: 0.92;
+      filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.9)) drop-shadow(0 0 28px rgba(56, 189, 248, 0.75));
+    }
+
+    .lightning-overlay-flash.is-active {
+      opacity: 1;
+      animation: bodyElectricFlash 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .lightning-overlay-flash.is-active .body-storm-bolts {
+      animation: bodyLightningStorm 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .card-electric-streak {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-topdown-bolt {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 54px;
+      height: 100%;
+      margin-left: -27px;
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.95)) drop-shadow(0 0 22px rgba(56, 189, 248, 0.8));
+    }
+
+    .card-electric-streak.is-zapping .card-topdown-bolt {
+      animation: topDownBoltStrike 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .card-electric-streak::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(250, 204, 21, 0.34) 0%,
+        rgba(56, 189, 248, 0.22) 48%,
+        transparent 100%
+      );
+    }
+
+    .card-electric-streak.is-zapping::after {
+      animation: topDownBoltStrike 0.54s ease-out forwards;
+    }
+
+    .spark-badge {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.65rem;
+      font-size: 1.05rem;
+      pointer-events: none;
+      z-index: 9;
+      animation: sparkPop 0.65s ease-out forwards;
+    }
+
+    .premium-studio-frame {
+      padding: 3px;
+      border-radius: 1.5rem;
+      background: linear-gradient(125deg, #facc15, #a855f7, #38bdf8, #10b981, #facc15);
+      background-size: 320% 320%;
+      animation: holoBorderSpin 3.6s ease infinite;
+      box-shadow: 0 20px 44px -14px rgba(124, 58, 237, 0.45), 0 0 24px -6px rgba(250, 204, 21, 0.35);
+    }
+
+    .premium-studio-inner {
+      background-color: var(--bg-surface);
+      border-radius: calc(1.5rem - 3px);
+    }
+
+    .profile-beacon-pill {
+      animation: profileBeaconPulse 2.2s ease-in-out infinite;
+    }
+
+    .pdf-action-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pdf-action-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-primary);
+      box-shadow: 0 12px 24px -12px rgba(79, 70, 229, 0.35);
+    }
+
+    .pdf-icon-badge {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      animation: floatBadge 3s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .duo-shake,
+      .lightning-overlay-flash.is-active,
+      .lightning-overlay-flash.is-active .body-storm-bolts,
+      .card-electric-streak.is-zapping .card-topdown-bolt,
+      .card-electric-streak.is-zapping::after,
+      .spark-badge,
+      .premium-studio-frame,
+      .profile-beacon-pill,
+      .pdf-icon-badge,
+      .timer-ring-box,
+      .accent-top-bar::before {
+        animation: none !important;
+      }
+    }
+
+    /* Guarantee decorative lightning layers never intercept pointer taps */
+    .lightning-overlay-flash,
+    .body-storm-bolts,
+    .body-storm-bolt,
+    .card-topdown-bolt,
+    .spark-badge,
+    .card-electric-streak::after,
+    .accent-top-bar::before {
+      pointer-events: none !important;
+      user-select: none;
+    }
+
+    /* =========================================================================
+       3. SURFACES, TOP BAR, BOTTOM DOCK & OPTION BUTTONS
+       ========================================================================= */
+    .hub-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.35rem;
+      box-shadow: var(--shadow-soft);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .metric-tile {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.1rem;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .accent-top-bar {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .accent-top-bar::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #6366f1, #38bdf8, #10b981, #a855f7, #6366f1);
+      background-size: 240% 240%;
+      animation: borderGradientFlow 5s linear infinite;
+    }
+
+    .timer-ring-box {
+      border-radius: 0.95rem;
+      padding: 2px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #34d399, #38bdf8);
+      background-size: 240% 240%;
+      animation: borderGradientFlow 4.5s linear infinite;
+    }
+
+    .timer-ring-box.is-urgent {
+      background: linear-gradient(135deg, #f43f5e, #fb923c, #f43f5e);
+      background-size: 200% 200%;
+      animation: borderGradientFlow 1.3s linear infinite, urgentGlow 1.1s ease-in-out infinite;
+    }
+
+    .timer-ring-inner {
+      background-color: var(--bg-surface);
+      border-radius: calc(0.95rem - 2px);
+    }
+
+    .bottom-dock {
+      background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+      border-top: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+    }
+
+    .icon-btn {
+      width: 2.3rem;
+      height: 2.3rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-primary);
+      background-color: var(--bg-option-hover);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .hub-tab-btn {
+      padding: 0.58rem 0.88rem;
+      border-radius: 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .hub-tab-btn.is-active {
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 6px 18px -6px rgba(79, 70, 229, 0.55);
+    }
+
+    .mcq-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.72rem 0.9rem;
+      border-radius: 0.875rem;
+      border: 1.5px solid var(--border-subtle);
+      background-color: var(--bg-option);
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.1s ease;
+    }
+
+    .mcq-option-btn:hover {
+      background-color: var(--bg-option-hover);
+      border-color: var(--accent-primary);
+    }
+
+    .mcq-option-btn:active {
+      transform: scale(0.985);
+    }
+
+    .mcq-option-btn.is-selected {
+      background-color: var(--selected-bg);
+      border-color: var(--selected-border);
+      color: var(--selected-text);
+      font-weight: 700;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.22);
+    }
+
+    .mcq-option-btn .opt-badge {
+      width: 1.65rem;
+      height: 1.65rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-sub);
+      transition: all 0.16s ease;
+    }
+
+    .mcq-option-btn.is-selected .opt-badge {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       4. PRINTABLE PDF SHEET MODE
+       ========================================================================= */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      #appTopBar,
+      #bottomDock,
+      #lightningFlashOverlay,
+      #pdfPreviewModal,
+      #mainAppContainer {
+        display: none !important;
+      }
+      #printSheetStage {
+        display: block !important;
+      }
+      .sheet-break-avoid {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+  <!-- Full-Body Top-Down Lightning Storm Overlay (Triggered on Submit/Timeout) -->
+  <div id="lightningFlashOverlay" class="lightning-overlay-flash" aria-hidden="true">
+    <div class="body-storm-bolts">
+      <svg class="body-storm-bolt" viewBox="0 0 48 160" fill="none">
+        <path d="M27 0L6 64H23L14 114L42 46H23L27 0Z" fill="#facc15" stroke="#fef08a" stroke-width="2" />
+        <path d="M23 106L12 156L31 122H19L23 106Z" fill="#38bdf8" />
+      </svg>
+      <svg class="body-storm-bolt" viewBox="0 0 48 160" fill="none">
+        <path d="M22 0L4 68H21L11 124L43 52H24L22 0Z" fill="#fde047" stroke="#ffffff" stroke-width="2" />
+        <path d="M21 114L15 158L35 126H22L21 114Z" fill="#a855f7" />
+      </svg>
+      <svg class="body-storm-bolt" viewBox="0 0 48 160" fill="none">
+        <path d="M28 0L7 62H24L15 112L42 44H24L28 0Z" fill="#facc15" stroke="#38bdf8" stroke-width="2" />
+        <path d="M24 104L14 155L32 121H20L24 104Z" fill="#34d399" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       COMPACT SINGLE TOP BAR
+       ======================================================================= -->
+  <header id="appTopBar" class="sticky top-0 z-30 backdrop-blur-md border-b px-3 sm:px-6 h-12 flex items-center"
+          style="background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent); border-color: var(--border-subtle);">
+    <div class="max-w-4xl w-full mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-xs shrink-0">
+          ১০
+        </span>
+        <h1 class="text-sm sm:text-base font-bold truncate">
+          বুলিয়ান ফাংশন সরলীকরণ • MCQ
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnTopSoundToggle" type="button"
+                title="সাউন্ড চালু/বন্ধ" aria-label="সাউন্ড চালু বা বন্ধ করুন"
+                class="icon-btn text-sm">
+          <span id="topSoundIcon">🔊</span>
+        </button>
+
+        <button id="btnTopThemeToggle" type="button"
+                title="নাইট / লাইট মোড" aria-label="নাইট বা লাইট মোড পরিবর্তন করুন"
+                class="icon-btn text-sm">
+          <span id="topThemeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       MAIN CONTENT CONTAINER
+       ======================================================================= -->
+  <main id="mainAppContainer" class="flex-grow max-w-4xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-24 relative z-10">
+
+    <!-- ---------------------------------------------------------------------
+         VIEW 1: EXAM INTRO / START SCREEN (#startScreen)
+         --------------------------------------------------------------------- -->
+    <section id="startScreen" class="max-w-xl mx-auto">
+      <div class="hub-card accent-top-bar card-electric-streak p-5 sm:p-7 space-y-5">
+        <div class="text-center space-y-2">
+          <span class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30">
+            বুলিয়ান বীজগণিতের মৌলিক সূত্র ও সরলীকরণ
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold">
+            ১০টি MCQ টেস্টে অংশ নাও
+          </h2>
+          <p class="text-sm leading-relaxed" style="color: var(--text-sub);">
+            প্রতিটি প্রশ্নের মান <strong>১ নম্বর</strong> (নেগেটিভ মার্কিং নেই)। হাতে থাকবে ঠিক <strong>৪ মিনিট (২৪০ সেকেন্ড)</strong>। সময় শেষ হলে পরীক্ষা স্বয়ংক্রিয়ভাবে জমা হয়ে রেজাল্ট ও পোস্ট স্টুডিও খুলে যাবে।
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+          <div class="metric-tile p-3.5">
+            <div class="text-lg font-bold" style="color: var(--accent-primary);">১০টি প্রশ্ন</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-muted);">প্রতিটি ১ নম্বর • মোট ১০ মার্ক</div>
+          </div>
+          <div class="metric-tile p-3.5">
+            <div class="text-lg font-bold" style="color: var(--accent-secondary);">০৪:০০ মিনিট</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-muted);">সময় শেষ হলে অটো সাবমিট</div>
+          </div>
+          <div class="metric-tile p-3.5">
+            <div class="text-lg font-bold" style="color: var(--accent-success);">ফটো পোস্ট কার্ড</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-muted);">রেজাল্ট সংরক্ষণ ও PNG ডাউনলোড</div>
+          </div>
+        </div>
+
+        <div class="pt-1 space-y-2 text-center">
+          <button id="btnStartExamPrimary" type="button"
+                  class="w-full py-3.5 px-6 rounded-2xl font-bold text-base sm:text-lg text-white cursor-pointer shadow-lg hover:scale-[1.01] active:scale-[0.98] transition-all"
+                  style="background: linear-gradient(135deg, #4f46e5, #0284c7);">
+            🚀 পরীক্ষা শুরু করো (০৪:০০ টাইমার চালু হবে)
+          </button>
+          <p class="text-xs" style="color: var(--text-muted);">
+            বাটন চাপার সাথে সাথে ৪ মিনিটের কাউন্টডাউন শুরু হবে
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------------
+         VIEW 2: ACTIVE 10-MCQ EXAM VIEW (#examSection)
+         --------------------------------------------------------------------- -->
+    <section id="examSection" class="hidden space-y-3.5">
+      <div id="questionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Populated once when exam begins -->
+      </div>
+
+      <div class="pt-1 flex justify-center">
+        <button id="btnSubmitExamInline" type="button"
+                class="w-full sm:w-auto px-7 py-3 rounded-2xl font-bold text-sm sm:text-base text-white cursor-pointer shadow-md hover:scale-[1.01] transition-all"
+                style="background: linear-gradient(135deg, #4f46e5, #059669);">
+          ✓ পরীক্ষা জমা দিন
+        </button>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------------
+         VIEW 3: POST-EXAM HUB (#resultSection)
+         --------------------------------------------------------------------- -->
+    <section id="resultSection" class="hidden space-y-4">
+
+      <!-- Top Summary Card -->
+      <div id="resultSummaryCard" class="hub-card accent-top-bar card-electric-streak p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <span id="submitReasonBadge" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
+              ✓ সফলভাবে পরীক্ষা জমা হয়েছে
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold mt-1.5">
+              তোমার পরীক্ষার ফলাফল
+            </h2>
+          </div>
+
+          <button id="btnRetakeExamTop" type="button"
+                  class="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm metric-tile cursor-pointer hover:opacity-90">
+            ↺ নতুন করে পরীক্ষা দাও
+          </button>
+        </div>
+
+        <!-- 4 Core Metrics Grid -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="metric-tile p-4">
+            <div class="text-xs font-bold" style="color: var(--text-muted);">প্রাপ্ত নম্বর</div>
+            <div id="resScoreText" class="text-2xl sm:text-3xl font-bold mt-1" style="color: var(--accent-success);">
+              ০ / ১০
+            </div>
+          </div>
+
+          <div class="metric-tile p-4">
+            <div class="text-xs font-bold" style="color: var(--text-muted);">সঠিকতার হার</div>
+            <div id="resPercentText" class="text-2xl sm:text-3xl font-bold mt-1" style="color: var(--accent-primary);">
+              ০%
+            </div>
+          </div>
+
+          <div class="metric-tile p-4">
+            <div class="text-xs font-bold" style="color: var(--text-muted);">ব্যয়িত সময়</div>
+            <div id="resTimeText" class="text-xl sm:text-2xl font-bold mt-1 leading-snug" style="color: var(--accent-secondary);">
+              ০ সেকেন্ড
+            </div>
+          </div>
+
+          <div class="metric-tile p-4">
+            <div class="text-xs font-bold" style="color: var(--text-muted);">অর্জন ব্যাজ</div>
+            <div id="resBadgeText" class="text-lg sm:text-xl font-bold mt-1.5">
+              —
+            </div>
+          </div>
+        </div>
+
+        <!-- Post-Exam 3 Action Tabs -->
+        <div class="pt-1 flex flex-wrap items-center gap-2 border-t" style="border-color: var(--border-subtle);">
+          <button id="hubTabDetails" type="button" class="hub-tab-btn is-active">
+            <span>📊</span>
+            <span>রেজাল্ট ডিটেইলস</span>
+          </button>
+
+          <button id="hubTabPdf" type="button" class="hub-tab-btn">
+            <span>📄</span>
+            <span>৩টি PDF শিট ডাউনলোড</span>
+          </button>
+
+          <button id="hubTabPost" type="button" class="hub-tab-btn profile-beacon-pill">
+            <span>⚡</span>
+            <span>প্রোফাইল তৈরি করুন ও ফটো পোস্ট বানান</span>
+          </button>
+        </div>
+
+        <!-- Highlighted Profile & Photo Post Callout Strip -->
+        <div class="metric-tile p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 border-2"
+             style="border-color: rgba(168, 85, 247, 0.45); background: linear-gradient(120deg, rgba(168, 85, 247, 0.09), rgba(56, 189, 248, 0.08));">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-lg shrink-0 shadow"
+                 style="background: linear-gradient(135deg, #a855f7, #0284c7);">
+              🪪
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <span>প্রোফাইল তৈরি করুন ও নিজের ফটো দিয়ে প্রিমিয়াম পোস্ট কার্ড বানান</span>
+                <span>📸</span>
+              </div>
+              <p class="text-xs truncate" style="color: var(--text-sub);">
+                নাম, প্রতিষ্ঠান ও ছবি যুক্ত করে 1080×1350 HD PNG পোস্ট ডাউনলোড করুন
+              </p>
+            </div>
+          </div>
+          <button id="btnOpenProfileCallout" type="button"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold text-white cursor-pointer shadow shrink-0"
+                  style="background: linear-gradient(135deg, #9333ea, #0284c7);">
+            ⚡ প্রোফাইল খুলুন
+          </button>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           HUB PANEL A: RESULT DETAILS, TOPIC BREAKDOWN, REVIEW & HISTORY
+           =================================================================== -->
+      <div id="resultDetailsSection" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div class="hub-card p-4 space-y-1">
+            <div class="text-xs font-bold" style="color: var(--accent-success);">
+              ✨ যে বিষয়গুলোতে তুমি ভালো করেছ
+            </div>
+            <p id="resStrongTopics" class="text-sm sm:text-base font-bold">—</p>
+          </div>
+
+          <div class="hub-card p-4 space-y-1">
+            <div class="text-xs font-bold" style="color: var(--accent-secondary);">
+              📘 যে বিষয়গুলোতে আরেকটু চর্চা দরকার
+            </div>
+            <p id="resWeakTopics" class="text-sm sm:text-base font-bold">—</p>
+          </div>
+        </div>
+
+        <div class="hub-card p-4 sm:p-6 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-bold">প্রশ্নভিত্তিক উত্তর ও ব্যাখ্যা</h3>
+            <button id="btnOpenExplanationPdfFromReview" type="button"
+                    class="text-xs font-bold px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 cursor-pointer">
+              📄 ব্যাখ্যার PDF শিট দেখো
+            </button>
+          </div>
+          <div id="reviewList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div id="historyPanel" class="hub-card p-4 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold">সংরক্ষিত পরীক্ষার ইতিহাস</h3>
+              <p class="text-xs" style="color: var(--text-muted);">ব্রাউজারে স্বয়ংক্রিয়ভাবে সংরক্ষিত রেজাল্ট</p>
+            </div>
+            <button id="btnClearHistory" type="button"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold metric-tile cursor-pointer"
+                    style="color: var(--accent-danger);">
+              🗑️ মুছুন
+            </button>
+          </div>
+          <div id="savedHistoryList" class="space-y-2">
+            <!-- Populated from localStorage -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           HUB PANEL B: 3 DEDICATED PDF SHEETS (#pdfSheetsSection)
+           =================================================================== -->
+      <div id="pdfSheetsSection" class="hidden space-y-4">
+        <div class="hub-card p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30">
+              স্টাডি ও পরীক্ষার PDF শিট হাব
+            </span>
+            <h3 class="text-xl sm:text-2xl font-bold mt-1.5">
+              প্রয়োজনীয় ৩টি PDF শিট প্রিভিউ ও ডাউনলোড করো
+            </h3>
+            <p class="text-xs sm:text-sm mt-1" style="color: var(--text-sub);">
+              যেকোনো শিটের বাটনে ক্লিক করে পূর্ণাঙ্গ শিট দেখে এক ক্লিকে PDF হিসেবে সংরক্ষণ করতে পারবে।
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Sheet 1: Result & Answer Sheet -->
+            <div class="metric-tile pdf-action-card p-4 flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold" style="color: var(--accent-success);">শিট ০১ • ফলাফল ও উত্তরপত্র</span>
+                  <span class="pdf-icon-badge bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
+                    ✓
+                  </span>
+                </div>
+                <h4 class="text-base font-bold">রেজাল্ট ও পরীক্ষার উত্তর শিট</h4>
+                <p class="text-xs leading-relaxed" style="color: var(--text-sub);">
+                  তোমার প্রাপ্ত নম্বর, সময়, সঠিকতার হার এবং ১০টি প্রশ্নের তোমার দেওয়া উত্তর বনাম সঠিক উত্তরের পূর্ণ তালিকা।
+                </p>
+              </div>
+              <button id="btnOpenPdfResult" type="button"
+                      class="w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold text-white cursor-pointer flex items-center justify-center gap-1.5"
+                      style="background: linear-gradient(135deg, #059669, #0284c7);">
+                <span>⬇</span>
+                <span>রেজাল্ট PDF শিট দেখো</span>
+              </button>
+            </div>
+
+            <!-- Sheet 2: Study Book Sheet -->
+            <div class="metric-tile pdf-action-card p-4 flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold" style="color: var(--accent-primary);">শিট ০২ • পাঠ্য বই শিট</span>
+                  <span class="pdf-icon-badge bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30">
+                    📘
+                  </span>
+                </div>
+                <h4 class="text-base font-bold">বুলিয়ান সরলীকরণ বই শিট</h4>
+                <p class="text-xs leading-relaxed" style="color: var(--text-sub);">
+                  মৌলিক সূত্র, শোষণ, বণ্টন, ডি-মরগ্যান ও ধাপে ধাপে সরলীকরণের উদাহরণ—পড়ে আবার পরীক্ষা দেওয়ার জন্য হ্যান্ডআউট।
+                </p>
+              </div>
+              <button id="btnOpenPdfBook" type="button"
+                      class="w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold text-white cursor-pointer flex items-center justify-center gap-1.5"
+                      style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+                <span>⬇</span>
+                <span>বই শিট PDF দেখো</span>
+              </button>
+            </div>
+
+            <!-- Sheet 3: Detailed MCQ Explanation Sheet -->
+            <div class="metric-tile pdf-action-card p-4 flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold" style="color: var(--accent-secondary);">শিট ০৩ • পূর্ণাঙ্গ ব্যাখ্যা শিট</span>
+                  <span class="pdf-icon-badge bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30">
+                    💡
+                  </span>
+                </div>
+                <h4 class="text-base font-bold">১০টি MCQ ব্যাখ্যা শিট</h4>
+                <p class="text-xs leading-relaxed" style="color: var(--text-sub);">
+                  পরীক্ষার প্রতিটি এমসিকিউ প্রশ্নের সঠিক উত্তর এবং কেন উত্তরটি সঠিক তার স্পষ্ট বাংলা যুক্তি ও ব্যাখ্যা শিট।
+                </p>
+              </div>
+              <button id="btnOpenPdfExplanations" type="button"
+                      class="w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold text-white cursor-pointer flex items-center justify-center gap-1.5"
+                      style="background: linear-gradient(135deg, #0284c7, #4f46e5);">
+                <span>⬇</span>
+                <span>ব্যাখ্যা PDF শিট দেখো</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           HUB PANEL C: ANIMATED PROFILE & PHOTO POST CARD STUDIO (#profilePostSection)
+           =================================================================== -->
+      <div id="profilePostSection" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Controls Card -->
+          <div id="postStudioFormCard" class="lg:col-span-5 premium-studio-frame card-electric-streak">
+            <div class="premium-studio-inner p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/30">
+                    ⚡ প্রোফাইল ও ফটো স্টুডিও
+                  </span>
+                  <h3 class="text-lg sm:text-xl font-bold mt-1">
+                    প্রোফাইল তৈরি করুন ও পোস্ট বানান
+                  </h3>
+                </div>
+                <span class="text-xl" aria-hidden="true">🪪</span>
+              </div>
+
+              <!-- Live Profile Inputs (Name & Institution) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="studentNameInput" class="block text-xs font-bold mb-1" style="color: var(--text-sub);">
+                    শিক্ষার্থীর নাম
+                  </label>
+                  <input type="text" id="studentNameInput"
+                         placeholder="যেমন: রাফসান ইসলাম"
+                         class="w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold focus:outline-none"
+                         style="background-color: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-main);" />
+                </div>
+
+                <div>
+                  <label for="institutionInput" class="block text-xs font-bold mb-1" style="color: var(--text-sub);">
+                    প্রতিষ্ঠানের নাম
+                  </label>
+                  <input type="text" id="institutionInput"
+                         placeholder="যেমন: রাজশাহী কলেজ"
+                         class="w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold focus:outline-none"
+                         style="background-color: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-main);" />
+                </div>
+              </div>
+
+              <!-- Card Theme Style Picker -->
+              <div>
+                <span class="block text-xs font-bold mb-1.5" style="color: var(--text-sub);">
+                  পোস্ট কার্ডের স্টাইল নির্বাচন করো
+                </span>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="styleBtnRoyal" type="button"
+                          class="py-2 px-3 rounded-xl text-xs font-bold border cursor-pointer"
+                          style="border-color: var(--accent-primary); background-color: var(--selected-bg); color: var(--selected-text);">
+                    ✦ রয়্যাল ভায়োলেট
+                  </button>
+                  <button id="styleBtnEmerald" type="button"
+                          class="py-2 px-3 rounded-xl text-xs font-bold border cursor-pointer metric-tile"
+                          style="border-color: var(--border-subtle);">
+                    🌿 এমারেল্ড গোল্ড
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold mb-1.5" style="color: var(--text-sub);">
+                  নিজের প্রোফাইল ফটো আপলোড করো
+                </label>
+                <label class="w-full py-3 px-4 rounded-2xl border-2 border-dashed flex items-center justify-center gap-2 cursor-pointer font-bold text-xs sm:text-sm transition"
+                       style="border-color: var(--accent-primary); background-color: var(--selected-bg); color: var(--selected-text);">
+                  <span>📷</span>
+                  <span id="photoUploadBtnLabel">গ্যালারি থেকে ফটো নির্বাচন করো</span>
+                  <input id="studentPhotoFileInput" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+
+              <button id="btnDownloadPostPng" type="button"
+                      class="w-full py-3 px-4 rounded-2xl text-white font-bold text-sm sm:text-base cursor-pointer shadow-lg hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                      style="background: linear-gradient(135deg, #4f46e5, #0284c7, #059669);">
+                <span>⚡⬇</span>
+                <span>পোস্ট ফটো ডাউনলোড (PNG)</span>
+              </button>
+
+              <p id="downloadFeedback" class="text-xs font-bold text-center" style="color: var(--accent-success);"></p>
+            </div>
+          </div>
+
+          <!-- Live 1080x1350 Post Preview -->
+          <div class="lg:col-span-7 flex flex-col items-center">
+            <div id="postPreviewFrame" class="premium-studio-frame card-electric-streak w-full max-w-[400px]">
+              <div class="premium-studio-inner overflow-hidden">
+                <canvas id="postCardCanvas" width="1080" height="1350" class="w-full h-auto block"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- =======================================================================
+       PDF SHEET PREVIEW MODAL
+       ======================================================================= -->
+  <div id="pdfPreviewModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto flex items-start justify-center">
+    <div class="hub-card max-w-3xl w-full p-4 sm:p-6 my-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border-subtle);">
+        <div>
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+            PDF শিট প্রিভিউ
+          </span>
+          <h3 id="pdfModalTitle" class="text-lg sm:text-xl font-bold mt-1">
+            PDF শিট
+          </h3>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnPrintCurrentSheet" type="button"
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white cursor-pointer shadow"
+                  style="background: linear-gradient(135deg, #059669, #0284c7);">
+            🖨️ PDF সেভ / প্রিন্ট করুন
+          </button>
+          <button id="btnClosePdfModal" type="button"
+                  class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold metric-tile cursor-pointer">
+            ✕ বন্ধ
+          </button>
+        </div>
+      </div>
+
+      <div id="pdfModalBody" class="max-h-[68vh] overflow-y-auto pr-1 space-y-3 text-sm">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       DEDICATED ISOLATED PRINT STAGE
+       ======================================================================= -->
+  <section id="printSheetStage" class="hidden p-8 max-w-4xl mx-auto bg-white text-slate-900">
+    <!-- Populated with active PDF sheet content before printing -->
+  </section>
+
+  <!-- =======================================================================
+       COMPACT PINNED BOTTOM DOCK
+       ======================================================================= -->
+  <nav id="bottomDock" aria-label="নিচের কন্ট্রোল বার" class="bottom-dock fixed bottom-0 inset-x-0 z-40 px-2.5 sm:px-6 pt-1.5">
+    <div class="max-w-4xl w-full mx-auto flex items-center justify-between gap-2">
+      <!-- Live 04:00 Countdown Pill -->
+      <div id="timerRingBox" class="timer-ring-box shrink-0">
+        <div class="timer-ring-inner px-2.5 py-1 flex items-center gap-1.5">
+          <span class="text-sm" aria-hidden="true">⏱</span>
+          <span id="countdownDisplay" class="font-mono text-sm sm:text-base font-bold" style="color: var(--accent-secondary);">
+            04:00
+          </span>
+        </div>
+      </div>
+
+      <!-- Answered Count Pill -->
+      <div class="px-2.5 py-1.5 rounded-xl metric-tile text-xs sm:text-sm font-bold flex items-center gap-1 shrink-0">
+        <span aria-hidden="true">✓</span>
+        <span id="answeredCounterText">০/১০</span>
+      </div>
+
+      <!-- Quick Icons & Action Button -->
+      <div class="flex items-center gap-1.5 ml-auto">
+        <button id="btnDockHistory" type="button"
+                title="সংরক্ষিত ফলাফল" aria-label="সংরক্ষিত ফলাফল দেখুন"
+                class="icon-btn text-sm">
+          <span>🕒</span>
+        </button>
+
+        <button id="btnDockTheme" type="button"
+                title="নাইট / লাইট মোড" aria-label="নাইট বা লাইট মোড পরিবর্তন করুন"
+                class="icon-btn text-sm">
+          <span id="dockThemeIcon">🌙</span>
+        </button>
+
+        <button id="btnDockStart" type="button"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white cursor-pointer shadow-sm"
+                style="background: linear-gradient(135deg, #4f46e5, #0284c7);">
+          <span>▶ শুরু</span>
+        </button>
+
+        <button id="btnDockSubmit" type="button"
+                class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white cursor-pointer shadow-sm"
+                style="background: linear-gradient(135deg, #059669, #0d9488);">
+          <span>✓ জমা দিন</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       APPLICATION LOGIC
+       ========================================================================= -->
+  <script>
+    /* -----------------------------------------------------------------------
+       1A. WEB AUDIO API SOUND SYNTHESIZER (RESUMES CLEANLY ON USER GESTURE)
+       ----------------------------------------------------------------------- */
+    class BooleanSoundSynthesizer {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      unlock() {
+        if (!this.enabled) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      playTone(freqStart, freqEnd, duration, type = 'triangle', peakGain = 0.14, delay = 0) {
+        if (!this.enabled) return;
+        const ctx = this.unlock();
+        if (!ctx) return;
+
+        try {
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freqStart, now);
+          if (freqEnd !== null && freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+          }
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(peakGain, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (err) {
+          // Ignore audio playback restrictions safely
+        }
+      }
+
+      playSelectTone() {
+        this.playTone(540, 820, 0.075, 'triangle', 0.14, 0);
+        this.playTone(1080, 1460, 0.065, 'sine', 0.09, 0.03);
+      }
+
+      playLightningBurst() {
+        this.playTone(1320, 290, 0.11, 'sawtooth', 0.13, 0);
+        this.playTone(880, 1540, 0.12, 'triangle', 0.14, 0.045);
+        this.playTone(1680, 420, 0.14, 'square', 0.06, 0.08);
+      }
+
+      playSubmitChime(isTimeout = false) {
+        if (isTimeout) {
+          this.playTone(520, 320, 0.16, 'sawtooth', 0.13, 0);
+          this.playTone(390, 220, 0.22, 'triangle', 0.13, 0.14);
+          return;
+        }
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          this.playTone(freq, freq * 1.03, 0.16, 'triangle', 0.14, idx * 0.075);
+        });
+        this.playLightningBurst();
+      }
+    }
+
+    const soundEngine = new BooleanSoundSynthesizer();
+
+    /* -----------------------------------------------------------------------
+       1B. DUOLINGO SHAKE & TOP-DOWN LIGHTNING BOLT FEEDBACK HELPER
+       ----------------------------------------------------------------------- */
+    function createTopDownBoltSvg(className = 'card-topdown-bolt') {
+      return `
+        <svg class="${className}" viewBox="0 0 56 180" fill="none" aria-hidden="true">
+          <path d="M31 0L7 72H27L15 130L49 52H28L31 0Z" fill="#facc15" stroke="#fef08a" stroke-width="2" />
+          <path d="M27 120L15 176L38 136H23L27 120Z" fill="#38bdf8" />
+        </svg>
+      `;
+    }
+
+    function triggerCardTopDownLightning(cardEl) {
+      if (!cardEl) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      cardEl.classList.remove('duo-shake', 'is-zapping');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('duo-shake', 'is-zapping');
+
+      const boltWrap = document.createElement('div');
+      boltWrap.innerHTML = createTopDownBoltSvg('card-topdown-bolt');
+      const boltSvg = boltWrap.firstElementChild;
+      if (boltSvg) cardEl.appendChild(boltSvg);
+
+      const spark = document.createElement('span');
+      spark.className = 'spark-badge';
+      spark.textContent = '⚡';
+      cardEl.appendChild(spark);
+
+      setTimeout(() => {
+        cardEl.classList.remove('duo-shake', 'is-zapping');
+        if (boltSvg && boltSvg.parentNode === cardEl) cardEl.removeChild(boltSvg);
+        if (spark.parentNode === cardEl) cardEl.removeChild(spark);
+      }, 660);
+    }
+
+    function triggerBodyLightningStorm() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      const overlay = document.getElementById('lightningFlashOverlay');
+      if (overlay) {
+        overlay.classList.remove('is-active');
+        void overlay.offsetWidth;
+        overlay.classList.add('is-active');
+        setTimeout(() => {
+          overlay.classList.remove('is-active');
+        }, 820);
+      }
+
+      document.body.classList.remove('duo-shake');
+      void document.body.offsetWidth;
+      document.body.classList.add('duo-shake');
+      setTimeout(() => {
+        document.body.classList.remove('duo-shake');
+      }, 480);
+    }
+
+    function triggerLightningAndShake(targetEl) {
+      if (targetEl === document.body || !targetEl) {
+        triggerBodyLightningStorm();
+        return;
+      }
+      triggerCardTopDownLightning(targetEl);
+    }
+
+    /* -----------------------------------------------------------------------
+       2. 10 HSC ICT BOOLEAN ALGEBRA SIMPLIFICATION MCQs
+       ----------------------------------------------------------------------- */
+    const EXAM_QUESTIONS = [
+      {
+        id: 1,
+        topic: 'মৌলিক উপপাদ্য',
+        question: 'বুলিয়ান বীজগণিতে <span class="math-expr font-bold">A + 0</span> এর সরলীকৃত মান নিচের কোনটি?',
+        options: ['0', 'A', '1', '<span class="math-expr"><span class="ov">A</span></span>'],
+        correct: 1,
+        explanation: 'বুলিয়ান অভেদ নিয়ম অনুযায়ী যেকোনো চলক A-এর সাথে 0 যোগ করলে মান A-ই থাকে (A + 0 = A)।'
+      },
+      {
+        id: 2,
+        topic: 'মৌলিক উপপাদ্য',
+        question: 'বুলিয়ান বীজগণিতে <span class="math-expr font-bold">A + 1</span> এর মান কত?',
+        options: ['0', 'A', '1', '<span class="math-expr"><span class="ov">A</span></span>'],
+        correct: 2,
+        explanation: 'বুলিয়ান OR অপারেশনে যেকোনো চলকের সাথে 1 যোগ করলে ফলাফল সর্বদা 1 হয় (A + 1 = 1)।'
+      },
+      {
+        id: 3,
+        topic: 'মৌলিক উপপাদ্য',
+        question: '<span class="math-expr font-bold">A · 1</span> এবং <span class="math-expr font-bold">A · 0</span> এর মান যথাক্রমে কোনটি?',
+        options: ['A ও 0', '0 ও A', '1 ও 0', 'A ও 1'],
+        correct: 0,
+        explanation: '1 গুণ করলে চলকের মান অপরিবর্তিত থাকে (A·1 = A) এবং 0 গুণ করলে মান 0 হয় (A·0 = 0)।'
+      },
+      {
+        id: 4,
+        topic: 'মৌলিক উপপাদ্য',
+        question: 'পুনরাবৃত্তি বা আইডেমপোটেন্ট নিয়ম অনুসারে <span class="math-expr font-bold">A + A</span> ও <span class="math-expr font-bold">A · A</span> সমান কী?',
+        options: ['2A ও A²', 'A ও A', '1 ও 0', 'A ও 1'],
+        correct: 1,
+        explanation: 'বুলিয়ান বীজগণিতে একই চলক একাধিকবার যোগ বা গুণ করলে মান A-ই থাকে (A + A = A এবং A·A = A)।'
+      },
+      {
+        id: 5,
+        topic: 'মৌলিক উপপাদ্য',
+        question: 'পূরক নিয়ম অনুযায়ী <span class="math-expr font-bold">A + <span class="ov">A</span></span> এবং <span class="math-expr font-bold">A · <span class="ov">A</span></span> এর মান কত?',
+        options: ['0 ও 1', '1 ও 0', 'A ও 0', '1 ও A'],
+        correct: 1,
+        explanation: 'A এবং <span class="ov">A</span> পরস্পর বিপরীত মান হওয়ায় এদের যোগফল 1 এবং গুণফল 0 হয়।'
+      },
+      {
+        id: 6,
+        topic: 'শোষণ ও বণ্টন উপপাদ্য',
+        question: 'শোষণ উপপাদ্য (Absorption Law) অনুযায়ী <span class="math-expr font-bold">A + A·B</span> সরল করলে কী হয়?',
+        options: ['B', 'A·B', 'A', 'A + B'],
+        correct: 2,
+        explanation: 'A কমন নিলে A(1 + B) = A·1 = A হয়। অতিরিক্ত A·B পদটি শোষিত হয়ে যায়।'
+      },
+      {
+        id: 7,
+        topic: 'শোষণ ও বণ্টন উপপাদ্য',
+        question: '<span class="math-expr font-bold">A + <span class="ov">A</span>·B</span> রাশিমালাটির সরলীকৃত রূপ নিচের কোনটি?',
+        options: ['A·B', 'A + B', '<span class="ov">A</span> + B', 'A'],
+        correct: 1,
+        explanation: 'বণ্টন সূত্র অনুযায়ী A + <span class="ov">A</span>·B = (A + <span class="ov">A</span>)(A + B) = 1·(A + B) = A + B।'
+      },
+      {
+        id: 8,
+        topic: 'শোষণ ও বণ্টন উপপাদ্য',
+        question: 'বণ্টন নিয়ম অনুসারে <span class="math-expr font-bold">(A + B)(A + C)</span> এর সরলীকৃত মান কোনটি?',
+        options: ['A + B·C', 'A·B + C', 'A + B + C', 'B + C'],
+        correct: 0,
+        explanation: '(A + B)(A + C) = AA + AC + AB + BC = A(1 + C + B) + BC = A + BC।'
+      },
+      {
+        id: 9,
+        topic: 'ডি-মরগ্যানের উপপাদ্য',
+        question: 'ডি-মরগ্যানের প্রথম উপপাদ্য অনুযায়ী <span class="math-expr font-bold"><span class="ov">A + B</span></span> সমান কোনটি?',
+        options: [
+          '<span class="math-expr"><span class="ov">A</span> + <span class="ov">B</span></span>',
+          '<span class="math-expr"><span class="ov">A</span> · <span class="ov">B</span></span>',
+          '<span class="math-expr">A · B</span>',
+          '<span class="math-expr">A + B</span>'
+        ],
+        correct: 1,
+        explanation: 'বার ভাঙলে যোগ (+) চিহ্ন গুণ (·) চিহ্নে পরিণত হয়: <span class="ov">A + B</span> = <span class="ov">A</span>·<span class="ov">B</span>।'
+      },
+      {
+        id: 10,
+        topic: 'ডি-মরগ্যানের উপপাদ্য',
+        question: 'ডি-মরগ্যানের দ্বিতীয় উপপাদ্য অনুযায়ী <span class="math-expr font-bold"><span class="ov">A · B</span></span> এর সমতুল্য রাশি কোনটি?',
+        options: [
+          '<span class="math-expr"><span class="ov">A</span> · <span class="ov">B</span></span>',
+          '<span class="math-expr"><span class="ov">A</span> + <span class="ov">B</span></span>',
+          '<span class="math-expr">A + B</span>',
+          '<span class="math-expr"><span class="ov">A + B</span></span>'
+        ],
+        correct: 1,
+        explanation: 'গুণের ওপরের বার ভাঙলে গুণ (·) চিহ্ন যোগ (+) চিহ্নে বদলে যায়: <span class="ov">A · B</span> = <span class="ov">A</span> + <span class="ov">B</span>।'
+      }
+    ];
+
+    /* -----------------------------------------------------------------------
+       3. STATE & LOCALSTORAGE PERSISTENCE
+       ----------------------------------------------------------------------- */
+    const TOTAL_EXAM_SECONDS = 240;
+    const STORAGE_KEY = 'hsc_ict_boolean_10mcq_results_v1';
+
+    const examState = {
+      status: 'idle', // 'idle' | 'running' | 'submitted'
+      hubTab: 'details', // 'details' | 'pdf' | 'post'
+      activePdfSheet: 'result', // 'result' | 'book' | 'explanations'
+      answers: {},
+      remainingSeconds: TOTAL_EXAM_SECONDS,
+      timerId: null,
+      latestResult: null,
+      studentName: '',
+      institutionName: '',
+      postStyle: 'royal', // 'royal' | 'emerald'
+      photoImg: null
+    };
+
+    function loadSavedResults() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveResultToStorage(record) {
+      try {
+        const existing = loadSavedResults();
+        existing.unshift(record);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(existing.slice(0, 20)));
+      } catch (err) {
+        // Ignore storage errors safely
+      }
+    }
+
+    function clearSavedHistory() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        // Ignore
+      }
+      renderSavedHistoryList();
+    }
+
+    /* -----------------------------------------------------------------------
+       4. THEME, SOUND & BOTTOM DOCK SYNC
+       ----------------------------------------------------------------------- */
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      const icon = next === 'dark' ? '☀️' : '🌙';
+      const topIcon = document.getElementById('topThemeIcon');
+      if (topIcon) topIcon.textContent = icon;
+      const dockIcon = document.getElementById('dockThemeIcon');
+      if (dockIcon) dockIcon.textContent = icon;
+      soundEngine.playSelectTone();
+      if (examState.status === 'submitted' && examState.hubTab === 'post') {
+        drawPostCardCanvas();
+      }
+    }
+
+    function toggleSound() {
+      soundEngine.enabled = !soundEngine.enabled;
+      const soundIcon = document.getElementById('topSoundIcon');
+      if (soundIcon) soundIcon.textContent = soundEngine.enabled ? '🔊' : '🔇';
+      if (soundEngine.enabled) soundEngine.playSelectTone();
+    }
+
+    function syncDockForStatus(status) {
+      const startBtn = document.getElementById('btnDockStart');
+      const submitBtn = document.getElementById('btnDockSubmit');
+      if (!startBtn || !submitBtn) return;
+
+      if (status === 'running') {
+        startBtn.classList.add('hidden');
+        submitBtn.classList.remove('hidden');
+      } else {
+        startBtn.classList.remove('hidden');
+        submitBtn.classList.add('hidden');
+        startBtn.innerHTML = status === 'submitted' ? '<span>↺ পুনরায়</span>' : '<span>▶ শুরু</span>';
+      }
+    }
+
+    function jumpToSavedHistory() {
+      soundEngine.playSelectTone();
+      if (examState.status !== 'submitted') {
+        examState.status = 'submitted';
+        if (examState.timerId) {
+          clearInterval(examState.timerId);
+          examState.timerId = null;
+        }
+        const fallback = examState.latestResult || {
+          id: Date.now(),
+          date: new Date().toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' }),
+          reason: 'manual',
+          score: 0,
+          total: EXAM_QUESTIONS.length,
+          percentage: 0,
+          timeTakenSec: 0,
+          strongestTopic: 'বুলিয়ান বীজগণিত',
+          strongTopics: [],
+          weakTopics: ['মৌলিক উপপাদ্য', 'শোষণ ও বণ্টন উপপাদ্য', 'ডি-মরগ্যানের উপপাদ্য'],
+          badge: 'পরীক্ষার্থী'
+        };
+        examState.latestResult = fallback;
+        document.getElementById('startScreen').classList.add('hidden');
+        document.getElementById('examSection').classList.add('hidden');
+        document.getElementById('resultSection').classList.remove('hidden');
+        populateResultView(fallback);
+        renderReviewList();
+        renderSavedHistoryList();
+        syncDockForStatus('submitted');
+      }
+
+      switchHubTab('details', false);
+      const histEl = document.getElementById('historyPanel');
+      if (histEl) histEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* -----------------------------------------------------------------------
+       5. EXAM START, 240s TIMER & ZERO-RE-RENDER OPTION SELECTION
+       ----------------------------------------------------------------------- */
+    function beginExam() {
+      examState.status = 'running';
+      examState.answers = {};
+      examState.remainingSeconds = TOTAL_EXAM_SECONDS;
+      examState.latestResult = null;
+      const fb = document.getElementById('downloadFeedback');
+      if (fb) fb.textContent = '';
+
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('resultSection').classList.add('hidden');
+      document.getElementById('examSection').classList.remove('hidden');
+      syncDockForStatus('running');
+
+      mountQuestionsOnce();
+      updateAnsweredCounter();
+      updateCountdownDisplay();
+      startCountdownInterval();
+      soundEngine.playSubmitChime(false);
+    }
+
+    function retakeExam() {
+      if (examState.timerId) {
+        clearInterval(examState.timerId);
+        examState.timerId = null;
+      }
+      examState.answers = {};
+      examState.remainingSeconds = TOTAL_EXAM_SECONDS;
+      updateAnsweredCounter();
+      updateCountdownDisplay();
+      beginExam();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function mountQuestionsOnce() {
+      const container = document.getElementById('questionsContainer');
+      const labels = ['ক', 'খ', 'গ', 'ঘ'];
+
+      container.innerHTML = EXAM_QUESTIONS.map((q, qIdx) => {
+        const optionsHtml = q.options.map((optHtml, oIdx) => `
+          <button type="button"
+                  id="opt-btn-${qIdx}-${oIdx}"
+                  data-q-idx="${qIdx}"
+                  data-o-idx="${oIdx}"
+                  class="mcq-option-btn">
+            <span class="opt-badge">${labels[oIdx]}</span>
+            <span class="math-expr text-sm sm:text-base">${optHtml}</span>
+          </button>
+        `).join('');
+
+        return `
+          <article id="q-card-${qIdx}" class="hub-card card-electric-streak p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+                  প্রশ্ন ${toBn(qIdx + 1)} • ১ নম্বর
+                </span>
+                <span class="text-[11px] font-semibold" style="color: var(--text-muted);">
+                  ${q.topic}
+                </span>
+              </div>
+              <h3 class="text-base sm:text-lg font-bold leading-snug">
+                ${toBn(qIdx + 1)}. ${q.question}
+              </h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${optionsHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function bindQuestionDelegation() {
+      const container = document.getElementById('questionsContainer');
+      if (!container || container.dataset.delegatedBound === 'true') return;
+      container.dataset.delegatedBound = 'true';
+      container.addEventListener('click', (event) => {
+        const btn = event.target.closest('.mcq-option-btn');
+        if (!btn || !container.contains(btn)) return;
+        const qIdx = Number(btn.dataset.qIdx);
+        const oIdx = Number(btn.dataset.oIdx);
+        if (!Number.isNaN(qIdx) && !Number.isNaN(oIdx)) {
+          handleOptionClick(qIdx, oIdx);
+        }
+      });
+    }
+
+    /**
+     * Updates ONLY the targeted option buttons and counter in place.
+     * Never re-renders the question list, keeping scroll & timer smooth.
+     */
+    function handleOptionClick(qIdx, oIdx) {
+      if (examState.status !== 'running') return;
+
+      examState.answers[qIdx] = oIdx;
+      soundEngine.playSelectTone();
+
+      const totalOpts = EXAM_QUESTIONS[qIdx].options.length;
+      for (let i = 0; i < totalOpts; i++) {
+        const btn = document.getElementById(`opt-btn-${qIdx}-${i}`);
+        if (btn) {
+          if (i === oIdx) btn.classList.add('is-selected');
+          else btn.classList.remove('is-selected');
+        }
+      }
+
+      const card = document.getElementById(`q-card-${qIdx}`);
+      if (card) {
+        card.style.borderColor = 'var(--accent-primary)';
+        triggerCardTopDownLightning(card);
+        soundEngine.playLightningBurst();
+      }
+
+      updateAnsweredCounter();
+    }
+
+    function updateAnsweredCounter() {
+      const count = Object.keys(examState.answers).length;
+      const el = document.getElementById('answeredCounterText');
+      if (el) {
+        el.textContent = `${toBn(count)}/${toBn(EXAM_QUESTIONS.length)}`;
+      }
+    }
+
+    function startCountdownInterval() {
+      if (examState.timerId) clearInterval(examState.timerId);
+      examState.timerId = setInterval(() => {
+        if (examState.status !== 'running') {
+          clearInterval(examState.timerId);
+          return;
+        }
+        examState.remainingSeconds -= 1;
+        updateCountdownDisplay();
+
+        if (examState.remainingSeconds <= 0) {
+          examState.remainingSeconds = 0;
+          updateCountdownDisplay();
+          clearInterval(examState.timerId);
+          finishExam('timeout');
+        }
+      }, 1000);
+    }
+
+    function updateCountdownDisplay() {
+      const sec = Math.max(0, examState.remainingSeconds);
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      const mm = String(mins).padStart(2, '0');
+      const ss = String(rem).padStart(2, '0');
+
+      const displayEl = document.getElementById('countdownDisplay');
+      const ringBox = document.getElementById('timerRingBox');
+      if (displayEl) {
+        displayEl.textContent = `${mm}:${ss}`;
+        if (sec <= 30) {
+          displayEl.style.color = 'var(--accent-danger)';
+          if (ringBox) ringBox.classList.add('is-urgent');
+        } else {
+          displayEl.style.color = 'var(--accent-secondary)';
+          if (ringBox) ringBox.classList.remove('is-urgent');
+        }
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       6. EXAM SUBMISSION & POST-EXAM HUB TAB SWITCHING
+       ----------------------------------------------------------------------- */
+    function finishExam(reason) {
+      if (examState.status !== 'running') return;
+      examState.status = 'submitted';
+      if (examState.timerId) {
+        clearInterval(examState.timerId);
+        examState.timerId = null;
+      }
+
+      const timeTakenSec = Math.max(1, TOTAL_EXAM_SECONDS - examState.remainingSeconds);
+      let score = 0;
+      const topicBreakdown = {};
+
+      EXAM_QUESTIONS.forEach((q, idx) => {
+        if (!topicBreakdown[q.topic]) {
+          topicBreakdown[q.topic] = { correct: 0, total: 0 };
+        }
+        topicBreakdown[q.topic].total += 1;
+        if (examState.answers[idx] === q.correct) {
+          score += 1;
+          topicBreakdown[q.topic].correct += 1;
+        }
+      });
+
+      const percentage = Math.round((score / EXAM_QUESTIONS.length) * 100);
+      const strongTopics = [];
+      const weakTopics = [];
+
+      Object.entries(topicBreakdown).forEach(([topic, stats]) => {
+        const ratio = stats.correct / stats.total;
+        if (ratio >= 0.65) {
+          strongTopics.push(`${topic} (${toBn(stats.correct)}/${toBn(stats.total)})`);
+        } else {
+          weakTopics.push(`${topic} (${toBn(stats.correct)}/${toBn(stats.total)})`);
+        }
+      });
+
+      let badge = 'নতুন শুরু 🌱';
+      if (score >= 9) badge = 'বুলিয়ান মাস্টার 🏆';
+      else if (score >= 7) badge = 'লজিক চ্যাম্পিয়ন ⭐';
+      else if (score >= 5) badge = 'ভালো প্রচেষ্টা 👍';
+
+      const resultObj = {
+        id: Date.now(),
+        date: new Date().toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' }),
+        reason,
+        score,
+        total: EXAM_QUESTIONS.length,
+        percentage,
+        timeTakenSec,
+        strongestTopic: strongTopics.length ? strongTopics[0] : 'বুলিয়ান বীজগণিত',
+        strongTopics,
+        weakTopics,
+        badge
+      };
+
+      examState.latestResult = resultObj;
+      saveResultToStorage(resultObj);
+      soundEngine.playSubmitChime(reason === 'timeout');
+
+      syncDockForStatus('submitted');
+      document.getElementById('examSection').classList.add('hidden');
+      const resultViewEl = document.getElementById('resultSection');
+      resultViewEl.classList.remove('hidden');
+
+      populateResultView(resultObj);
+      renderReviewList();
+      renderSavedHistoryList();
+      switchHubTab('details', false);
+      triggerBodyLightningStorm();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchHubTab(tabName, shouldScroll = true) {
+      examState.hubTab = tabName;
+      soundEngine.playSelectTone();
+
+      const tabDetails = document.getElementById('hubTabDetails');
+      const tabPdf = document.getElementById('hubTabPdf');
+      const tabPost = document.getElementById('hubTabPost');
+
+      const panelDetails = document.getElementById('resultDetailsSection');
+      const panelPdf = document.getElementById('pdfSheetsSection');
+      const panelPost = document.getElementById('profilePostSection');
+
+      [tabDetails, tabPdf, tabPost].forEach((b) => {
+        if (b) b.classList.remove('is-active');
+      });
+      if (panelDetails) panelDetails.classList.add('hidden');
+      if (panelPdf) panelPdf.classList.add('hidden');
+      if (panelPost) panelPost.classList.add('hidden');
+
+      let activePanel = null;
+      if (tabName === 'details') {
+        if (tabDetails) tabDetails.classList.add('is-active');
+        if (panelDetails) {
+          panelDetails.classList.remove('hidden');
+          activePanel = panelDetails;
+        }
+      } else if (tabName === 'pdf') {
+        if (tabPdf) tabPdf.classList.add('is-active');
+        if (panelPdf) {
+          panelPdf.classList.remove('hidden');
+          activePanel = panelPdf;
+        }
+      } else if (tabName === 'post') {
+        if (tabPost) tabPost.classList.add('is-active');
+        if (panelPost) {
+          panelPost.classList.remove('hidden');
+          activePanel = panelPost;
+        }
+        syncProfileInputsFromState();
+        drawPostCardCanvas();
+        triggerLightningAndShake(document.getElementById('postPreviewFrame'));
+      }
+
+      if (shouldScroll && activePanel) {
+        activePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function syncProfileInputsFromState() {
+      const nameInput = document.getElementById('studentNameInput');
+      const instInput = document.getElementById('institutionInput');
+      if (nameInput && nameInput.value !== examState.studentName) {
+        nameInput.value = examState.studentName;
+      }
+      if (instInput && instInput.value !== examState.institutionName) {
+        instInput.value = examState.institutionName;
+      }
+    }
+
+    function populateResultView(res) {
+      const badgeEl = document.getElementById('submitReasonBadge');
+      if (res.reason === 'timeout') {
+        badgeEl.textContent = '⏰ ৪ মিনিট সময় শেষ — স্বয়ংক্রিয়ভাবে জমা হয়েছে';
+        badgeEl.className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30';
+      } else {
+        badgeEl.textContent = '✓ সফলভাবে পরীক্ষা জমা হয়েছে';
+        badgeEl.className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30';
+      }
+
+      document.getElementById('resScoreText').textContent = `${toBn(res.score)} / ${toBn(res.total)}`;
+      document.getElementById('resPercentText').textContent = `${toBn(res.percentage)}%`;
+      document.getElementById('resTimeText').textContent = `${toBn(res.timeTakenSec)} সেকেন্ড (${formatSecondsMmSs(res.timeTakenSec)})`;
+      document.getElementById('resBadgeText').textContent = res.badge;
+
+      document.getElementById('resStrongTopics').textContent =
+        res.strongTopics.length ? res.strongTopics.join(' • ') : 'সবগুলো টপিকে আরও অনুশীলন প্রয়োজন';
+      document.getElementById('resWeakTopics').textContent =
+        res.weakTopics.length ? res.weakTopics.join(' • ') : 'দারুণ! কোনো দুর্বল টপিক নেই';
+    }
+
+    function renderReviewList() {
+      const listEl = document.getElementById('reviewList');
+      const labels = ['ক', 'খ', 'গ', 'ঘ'];
+
+      listEl.innerHTML = EXAM_QUESTIONS.map((q, idx) => {
+        const chosen = examState.answers[idx];
+        const isCorrect = chosen === q.correct;
+        const statusText = chosen === undefined
+          ? 'উত্তর দেওয়া হয়নি'
+          : (isCorrect ? 'সঠিক (+১)' : 'ভুল (০)');
+        const statusColor = isCorrect ? 'var(--accent-success)' : 'var(--accent-danger)';
+
+        return `
+          <div class="metric-tile p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs font-bold">
+              <span>প্রশ্ন ${toBn(idx + 1)} • ${q.topic}</span>
+              <span style="color: ${statusColor};">${statusText}</span>
+            </div>
+            <div class="font-bold text-sm sm:text-base">${q.question}</div>
+            <div class="text-xs sm:text-sm math-expr" style="color: var(--accent-success);">
+              সঠিক উত্তর: <strong>${labels[q.correct]}) ${q.options[q.correct]}</strong>
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--text-sub);">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSavedHistoryList() {
+      const historyEl = document.getElementById('savedHistoryList');
+      const records = loadSavedResults();
+
+      if (!records.length) {
+        historyEl.innerHTML = `<p class="text-sm" style="color: var(--text-muted);">এখনো কোনো পূর্বের ফলাফল সংরক্ষিত নেই।</p>`;
+        return;
+      }
+
+      historyEl.innerHTML = records.map((r, i) => `
+        <div class="metric-tile px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">#${toBn(i + 1)}</span>
+            <span class="font-bold" style="color: var(--accent-success);">স্কোর: ${toBn(r.score)}/${toBn(r.total)} (${toBn(r.percentage)}%)</span>
+            <span>• সময়: ${toBn(r.timeTakenSec)} সে.</span>
+          </div>
+          <span class="text-xs" style="color: var(--text-muted);">${r.date || ''}</span>
+        </div>
+      `).join('');
+    }
+
+    /* -----------------------------------------------------------------------
+       7. THREE DEDICATED PDF SHEET GENERATORS (RESULT, STUDY BOOK, EXPLANATIONS)
+       ----------------------------------------------------------------------- */
+    function buildSheetMarkup(sheetKey) {
+      const res = examState.latestResult || {
+        score: 0,
+        total: 10,
+        percentage: 0,
+        timeTakenSec: 0,
+        badge: 'পরীক্ষার্থী',
+        strongTopics: [],
+        weakTopics: []
+      };
+      const studentName = (examState.studentName || '').trim() || 'শিক্ষার্থী';
+      const institutionName = (examState.institutionName || '').trim() || 'HSC ICT পরীক্ষার্থী';
+      const labels = ['ক', 'খ', 'গ', 'ঘ'];
+
+      if (sheetKey === 'result') {
+        return {
+          title: 'শিট ০১: রেজাল্ট ও পরীক্ষার উত্তরপত্র (PDF শিট)',
+          html: `
+            <div class="border-b-2 border-slate-800 pb-3 mb-4">
+              <div class="text-xs font-bold uppercase text-indigo-700">HSC ICT • ৩য় অধ্যায় (বুলিয়ান ফাংশন সরলীকরণ)</div>
+              <h2 class="text-xl font-bold text-slate-900">পরীক্ষার ফলাফল ও উত্তরপত্র শিট</h2>
+              <p class="text-xs text-slate-600 mt-1">
+                শিক্ষার্থী: <strong>${escapeHtml(studentName)}</strong> • প্রতিষ্ঠান: <strong>${escapeHtml(institutionName)}</strong> • নম্বর: <strong>${toBn(res.score)}/${toBn(res.total)} (${toBn(res.percentage)}%)</strong> • সময়: <strong>${toBn(res.timeTakenSec)} সেকেন্ড</strong>
+              </p>
+            </div>
+            <div class="space-y-2 text-xs">
+              ${EXAM_QUESTIONS.map((q, idx) => {
+                const ans = examState.answers[idx];
+                const chosenLabel = ans !== undefined ? `${labels[ans]}) ${q.options[ans]}` : 'উত্তর দেওয়া হয়নি';
+                const correctLabel = `${labels[q.correct]}) ${q.options[q.correct]}`;
+                const ok = ans === q.correct;
+                return `
+                  <div class="sheet-break-avoid p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+                    <div class="font-bold text-slate-900">${toBn(idx + 1)}. ${q.question} <span class="${ok ? 'text-emerald-700' : 'text-rose-700'}">[${ok ? 'সঠিক' : 'ভুল/অনুত্তরিত'}]</span></div>
+                    <div class="mt-1 text-slate-700">তোমার উত্তর: <span class="math-expr">${chosenLabel}</span> • সঠিক উত্তর: <strong class="math-expr text-emerald-800">${correctLabel}</strong></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `
+        };
+      }
+
+      if (sheetKey === 'book') {
+        return {
+          title: 'শিট ০২: বুলিয়ান ফাংশন সরলীকরণ — স্টাডি বুক শিট (PDF)',
+          html: `
+            <div class="border-b-2 border-indigo-700 pb-3 mb-4">
+              <div class="text-xs font-bold uppercase text-indigo-700">HSC ICT • ডিজিটাল ডিভাইস হ্যান্ডআউট</div>
+              <h2 class="text-xl font-bold text-slate-900">বুলিয়ান ফাংশন সরলীকরণ: সংক্ষিপ্ত বই শিট</h2>
+              <p class="text-xs text-slate-600 mt-1">এই শিটটি পড়ে ধারণা ঝালিয়ে নিয়ে পুনরায় ১০ নম্বরের MCQ পরীক্ষায় অংশ নাও।</p>
+            </div>
+
+            <div class="space-y-3 text-xs text-slate-800 leading-relaxed">
+              <div class="sheet-break-avoid p-3 rounded-xl border border-slate-200 bg-slate-50">
+                <h3 class="font-bold text-sm text-indigo-800 mb-1.5">১. মৌলিক বুলিয়ান উপপাদ্যসমূহ</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 math-expr font-bold">
+                  <div>A + 0 = A</div>
+                  <div>A + 1 = 1</div>
+                  <div>A · 0 = 0</div>
+                  <div>A · 1 = A</div>
+                  <div>A + A = A</div>
+                  <div>A · A = A</div>
+                  <div>A + <span class="ov">A</span> = 1</div>
+                  <div>A · <span class="ov">A</span> = 0</div>
+                  <div><span class="ov-double">A</span> = A</div>
+                </div>
+              </div>
+
+              <div class="sheet-break-avoid p-3 rounded-xl border border-slate-200 bg-slate-50">
+                <h3 class="font-bold text-sm text-indigo-800 mb-1.5">২. শোষণ, বণ্টন ও ডি-মরগ্যানের উপপাদ্য</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                  <li><strong>শোষণ উপপাদ্য:</strong> <span class="math-expr font-bold">A + A·B = A</span> এবং <span class="math-expr font-bold">A + <span class="ov">A</span>·B = A + B</span></li>
+                  <li><strong>বণ্টন উপপাদ্য:</strong> <span class="math-expr font-bold">(A + B)(A + C) = A + B·C</span></li>
+                  <li><strong>ডি-মরগ্যান ১ম সূত্র:</strong> <span class="math-expr font-bold"><span class="ov">A + B</span> = <span class="ov">A</span> · <span class="ov">B</span></span> (যোগ গুণ হয়, বার আলাদা হয়)</li>
+                  <li><strong>ডি-মরগ্যান ২য় সূত্র:</strong> <span class="math-expr font-bold"><span class="ov">A · B</span> = <span class="ov">A</span> + <span class="ov">B</span></span> (গুণ যোগ হয়, বার আলাদা হয়)</li>
+                </ul>
+              </div>
+
+              <div class="sheet-break-avoid p-3 rounded-xl border border-slate-200 bg-slate-50">
+                <h3 class="font-bold text-sm text-indigo-800 mb-1.5">৩. ধাপে ধাপে সরলীকরণের আদর্শ উদাহরণ</h3>
+                <p class="math-expr font-bold text-slate-900">F = <span class="ov">A</span>B + AB + A<span class="ov">B</span></p>
+                <p class="mt-1">ধাপ ১: প্রথম দুটি পদ থেকে B কমন → <span class="math-expr">B(<span class="ov">A</span> + A) + A<span class="ov">B</span></span></p>
+                <p>ধাপ ২: যেহেতু <span class="math-expr"><span class="ov">A</span> + A = 1</span>, তাই → <span class="math-expr">B + A<span class="ov">B</span></span></p>
+                <p>ধাপ ৩: বণ্টন ও পূরক নিয়ম প্রয়োগে চূড়ান্ত সরলীকৃত রূপ → <span class="math-expr font-bold text-emerald-700">A + B</span></p>
+              </div>
+            </div>
+          `
+        };
+      }
+
+      return {
+        title: 'শিট ০৩: ১০টি MCQ পূর্ণাঙ্গ ব্যাখ্যা শিট (PDF)',
+        html: `
+          <div class="border-b-2 border-sky-700 pb-3 mb-4">
+            <div class="text-xs font-bold uppercase text-sky-700">HSC ICT • MCQ সমাধান ও যুক্তি</div>
+            <h2 class="text-xl font-bold text-slate-900">১০টি MCQ প্রশ্নের বিস্তারিত বাংলা ব্যাখ্যা</h2>
+            <p class="text-xs text-slate-600 mt-1">প্রতিটি প্রশ্নের সঠিক উত্তর এবং পেছনের বুলিয়ান যুক্তি নিচে দেওয়া হলো।</p>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            ${EXAM_QUESTIONS.map((q, idx) => `
+              <div class="sheet-break-avoid p-3 rounded-lg border border-slate-200 bg-slate-50">
+                <div class="font-bold text-slate-900">${toBn(idx + 1)}. ${q.question}</div>
+                <div class="mt-1 font-bold text-emerald-700 math-expr">সঠিক উত্তর: ${labels[q.correct]}) ${q.options[q.correct]}</div>
+                <p class="mt-1 text-slate-700 leading-relaxed"><strong>ব্যাখ্যা:</strong> ${q.explanation}</p>
+              </div>
+            `).join('')}
+          </div>
+        `
+      };
+    }
+
+    function openPdfSheet(sheetKey) {
+      examState.activePdfSheet = sheetKey;
+      soundEngine.playSelectTone();
+      const sheet = buildSheetMarkup(sheetKey);
+      document.getElementById('pdfModalTitle').textContent = sheet.title;
+      document.getElementById('pdfModalBody').innerHTML = sheet.html;
+      document.getElementById('pdfPreviewModal').classList.remove('hidden');
+    }
+
+    function closePdfModal() {
+      soundEngine.playSelectTone();
+      document.getElementById('pdfPreviewModal').classList.add('hidden');
+    }
+
+    function triggerPrintForCurrentSheet() {
+      const sheet = buildSheetMarkup(examState.activePdfSheet);
+      const printStage = document.getElementById('printSheetStage');
+      printStage.innerHTML = sheet.html;
+      soundEngine.playLightningBurst();
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+
+    /* -----------------------------------------------------------------------
+       8. STUDENT PHOTO UPLOAD & PNG SOCIAL POST GENERATOR (1080x1350)
+       ----------------------------------------------------------------------- */
+    function onPostFieldChange() {
+      const nameEl = document.getElementById('studentNameInput');
+      const instEl = document.getElementById('institutionInput');
+      examState.studentName = nameEl ? nameEl.value : '';
+      examState.institutionName = instEl ? instEl.value : '';
+      drawPostCardCanvas();
+    }
+
+    function setPostStyle(styleName) {
+      examState.postStyle = styleName;
+      soundEngine.playSelectTone();
+      const royalBtn = document.getElementById('styleBtnRoyal');
+      const emeraldBtn = document.getElementById('styleBtnEmerald');
+
+      if (styleName === 'royal') {
+        royalBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold border cursor-pointer';
+        royalBtn.style.borderColor = 'var(--accent-primary)';
+        royalBtn.style.backgroundColor = 'var(--selected-bg)';
+        royalBtn.style.color = 'var(--selected-text)';
+
+        emeraldBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold border cursor-pointer metric-tile';
+        emeraldBtn.style.borderColor = 'var(--border-subtle)';
+        emeraldBtn.style.backgroundColor = '';
+        emeraldBtn.style.color = '';
+      } else {
+        emeraldBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold border cursor-pointer';
+        emeraldBtn.style.borderColor = '#10b981';
+        emeraldBtn.style.backgroundColor = 'rgba(16, 185, 129, 0.16)';
+        emeraldBtn.style.color = '#10b981';
+
+        royalBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold border cursor-pointer metric-tile';
+        royalBtn.style.borderColor = 'var(--border-subtle)';
+        royalBtn.style.backgroundColor = '';
+        royalBtn.style.color = '';
+      }
+
+      drawPostCardCanvas();
+      triggerLightningAndShake(document.getElementById('postPreviewFrame'));
+    }
+
+    function handleStudentPhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          examState.photoImg = img;
+          document.getElementById('photoUploadBtnLabel').textContent = 'ফটো পরিবর্তন করো';
+          soundEngine.playLightningBurst();
+          drawPostCardCanvas();
+          const previewFrame = document.getElementById('postPreviewFrame');
+          triggerLightningAndShake(previewFrame);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function drawPostCardCanvas() {
+      const canvas = document.getElementById('postCardCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = 1080;
+      const H = 1350;
+      const res = examState.latestResult || {
+        score: 0,
+        total: 10,
+        percentage: 0,
+        timeTakenSec: 0,
+        strongTopics: [],
+        badge: 'পরীক্ষার্থী'
+      };
+
+      const isEmerald = examState.postStyle === 'emerald';
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      if (isEmerald) {
+        bg.addColorStop(0, '#042f2e');
+        bg.addColorStop(0.5, '#064e3b');
+        bg.addColorStop(1, '#0f172a');
+      } else {
+        bg.addColorStop(0, '#090d16');
+        bg.addColorStop(0.5, '#1e1b4b');
+        bg.addColorStop(1, '#064e3b');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const orb = ctx.createRadialGradient(W / 2, 410, 20, W / 2, 410, 420);
+      orb.addColorStop(0, isEmerald ? 'rgba(16, 185, 129, 0.34)' : 'rgba(99, 102, 241, 0.35)');
+      orb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = orb;
+      ctx.fillRect(0, 0, W, H);
+
+      drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 46);
+      ctx.strokeStyle = isEmerald ? 'rgba(251, 191, 36, 0.5)' : 'rgba(129, 140, 248, 0.5)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      drawRoundedRect(ctx, 60, 60, W - 120, H - 120, 38);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isEmerald ? '#fde68a' : '#a5b4fc';
+      ctx.font = 'bold 28px "Hind Siliguri", sans-serif';
+      ctx.fillText('HSC ICT • বুলিয়ান ফাংশন সরলীকরণ MCQ', W / 2, 130);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 54px "Hind Siliguri", sans-serif';
+      ctx.fillText('পরীক্ষার সাফল্য কার্ড', W / 2, 198);
+
+      const cx = W / 2;
+      const cy = 415;
+      const radius = 152;
+
+      const ringGrad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+      ringGrad.addColorStop(0, isEmerald ? '#fbbf24' : '#38bdf8');
+      ringGrad.addColorStop(0.5, isEmerald ? '#34d399' : '#a855f7');
+      ringGrad.addColorStop(1, '#10b981');
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 14, 0, Math.PI * 2);
+      ctx.fillStyle = ringGrad;
+      ctx.fill();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      if (examState.photoImg) {
+        const img = examState.photoImg;
+        const scale = Math.max((radius * 2) / img.width, (radius * 2) / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+      } else {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+        const nameTrim = (examState.studentName || '').trim();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 62px "Hind Siliguri", sans-serif';
+        ctx.fillText(nameTrim ? nameTrim.slice(0, 2) : 'ICT', cx, cy + 20);
+      }
+      ctx.restore();
+
+      drawRoundedRect(ctx, W / 2 - 220, 550, 440, 54, 27);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 28px "Hind Siliguri", sans-serif';
+      ctx.fillText(res.badge, W / 2, 586);
+
+      const sName = (examState.studentName || '').trim() || 'শিক্ষার্থীর নাম';
+      const sInst = (examState.institutionName || '').trim() || 'প্রতিষ্ঠানের নাম';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 54px "Hind Siliguri", sans-serif';
+      ctx.fillText(sName, W / 2, 672);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 32px "Hind Siliguri", sans-serif';
+      ctx.fillText(sInst, W / 2, 724);
+
+      const statY = 776;
+      const statH = 186;
+      const statW = 292;
+      const gap = 30;
+      const startX = (W - (statW * 3 + gap * 2)) / 2;
+
+      const stats = [
+        { title: 'প্রাপ্ত নম্বর', value: `${toBn(res.score)}/${toBn(res.total)}`, accent: '#34d399' },
+        { title: 'সঠিকতা', value: `${toBn(res.percentage)}%`, accent: '#a5b4fc' },
+        { title: 'সময় লেগেছে', value: `${toBn(res.timeTakenSec)} সে.`, accent: '#fbbf24' }
+      ];
+
+      stats.forEach((st, i) => {
+        const x = startX + i * (statW + gap);
+        drawRoundedRect(ctx, x, statY, statW, statH, 26);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 26px "Hind Siliguri", sans-serif';
+        ctx.fillText(st.title, x + statW / 2, statY + 62);
+
+        ctx.fillStyle = st.accent;
+        ctx.font = 'bold 52px "Hind Siliguri", sans-serif';
+        ctx.fillText(st.value, x + statW / 2, statY + 136);
+      });
+
+      drawRoundedRect(ctx, 92, 1000, W - 184, 168, 28);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = 'bold 28px "Hind Siliguri", sans-serif';
+      ctx.fillText('ভালো পারফরম্যান্স (Strong Topics)', W / 2, 1052);
+
+      const strongText = res.strongTopics && res.strongTopics.length
+        ? res.strongTopics.join('  •  ')
+        : 'বুলিয়ান বীজগণিত ও সরলীকরণ';
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '600 27px "Hind Siliguri", sans-serif';
+      ctx.fillText(strongText, W / 2, 1112);
+
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
+      ctx.font = '500 24px "Hind Siliguri", sans-serif';
+      ctx.fillText('বুলিয়ান ফাংশন সরলীকরণ • ১০ নম্বরের MCQ পরীক্ষা', W / 2, 1245);
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function downloadPostCardPng() {
+      drawPostCardCanvas();
+      const canvas = document.getElementById('postCardCanvas');
+      if (!canvas) return;
+
+      const link = document.createElement('a');
+      const cleanName = (examState.studentName || 'Student').trim().replace(/\s+/g, '_') || 'Student';
+      link.download = `${cleanName}_Boolean_10MCQ_Post.png`;
+      link.href = canvas.toDataURL('image/png', 1.0);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      soundEngine.playLightningBurst();
+      const previewFrame = document.getElementById('postPreviewFrame');
+      const formCard = document.getElementById('postStudioFormCard');
+      triggerCardTopDownLightning(previewFrame || formCard);
+
+      const fb = document.getElementById('downloadFeedback');
+      if (fb) {
+        fb.textContent = '⚡ তোমার প্রিমিয়াম পোস্ট ফটো ডাউনলোড হয়েছে!';
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       9. BANGLA DIGIT, TIME & HTML ESCAPE HELPERS
+       ----------------------------------------------------------------------- */
+    function toBn(val) {
+      const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      return String(val).replace(/\d/g, (d) => bnDigits[Number(d)]);
+    }
+
+    function formatSecondsMmSs(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${toBn(m)}মি ${toBn(s)}সে`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function bindAllButtons() {
+      const onClick = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', fn);
+      };
+
+      onClick('btnTopSoundToggle', toggleSound);
+      onClick('btnTopThemeToggle', toggleTheme);
+      onClick('btnStartExamPrimary', beginExam);
+      onClick('btnSubmitExamInline', () => finishExam('manual'));
+      onClick('btnRetakeExamTop', retakeExam);
+
+      onClick('hubTabDetails', () => switchHubTab('details', true));
+      onClick('hubTabPdf', () => switchHubTab('pdf', true));
+      onClick('hubTabPost', () => switchHubTab('post', true));
+      onClick('btnOpenProfileCallout', () => switchHubTab('post', true));
+
+      onClick('btnOpenExplanationPdfFromReview', () => openPdfSheet('explanations'));
+      onClick('btnClearHistory', clearSavedHistory);
+
+      onClick('btnOpenPdfResult', () => openPdfSheet('result'));
+      onClick('btnOpenPdfBook', () => openPdfSheet('book'));
+      onClick('btnOpenPdfExplanations', () => openPdfSheet('explanations'));
+
+      const nameInput = document.getElementById('studentNameInput');
+      const instInput = document.getElementById('institutionInput');
+      if (nameInput) nameInput.addEventListener('input', onPostFieldChange);
+      if (instInput) instInput.addEventListener('input', onPostFieldChange);
+
+      onClick('styleBtnRoyal', () => setPostStyle('royal'));
+      onClick('styleBtnEmerald', () => setPostStyle('emerald'));
+
+      const photoInput = document.getElementById('studentPhotoFileInput');
+      if (photoInput) photoInput.addEventListener('change', handleStudentPhotoUpload);
+
+      onClick('btnDownloadPostPng', downloadPostCardPng);
+      onClick('btnPrintCurrentSheet', triggerPrintForCurrentSheet);
+      onClick('btnClosePdfModal', closePdfModal);
+
+      onClick('btnDockHistory', jumpToSavedHistory);
+      onClick('btnDockTheme', toggleTheme);
+      onClick('btnDockStart', () => {
+        if (examState.status === 'submitted') retakeExam();
+        else beginExam();
+      });
+      onClick('btnDockSubmit', () => finishExam('manual'));
+
+      bindQuestionDelegation();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindAllButtons();
+      renderSavedHistoryList();
+      syncDockForStatus('idle');
+      drawPostCardCanvas();
+    });
+  </script>
+</body>
+</html>
